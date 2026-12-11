@@ -84,14 +84,14 @@ function weatherKind(code = 0, rain = 0) {
 
 function cloudName(cloud) {
   if (cloud <= 20) return 'Clear';
-  if (cloud <= 50) return 'Partly cloudy';
-  if (cloud <= 80) return 'Mostly cloudy';
+  if (cloud <= 50) return 'Partly Cloudy';
+  if (cloud <= 80) return 'Mostly Cloudy';
   return 'Overcast';
 }
 
 function weatherName(kind, cloud = 0) {
   if (['clear', 'partly-cloudy', 'cloudy'].includes(kind)) return cloudName(cloud);
-  return ({ drizzle: 'Drizzle', rain: 'Rain', 'heavy-rain': 'Heavy rain', storm: 'Thunderstorm', fog: 'Mist / fog' })[kind] || 'Weather';
+  return ({ drizzle: 'Drizzle', rain: 'Rain', 'heavy-rain': 'Heavy Rain', storm: 'Thunderstorm', fog: 'Fog' })[kind] || 'Weather';
 }
 
 function scenePalette(isDay, kind, cloud) {
@@ -128,7 +128,7 @@ function applySceneTime(kind, cloud) {
 
 function refreshSceneTime() {
   const weather = currentWeather || fallbackWeather;
-  const rain = Number(weather.rain_mm || 0) + Number(weather.showers_mm || 0);
+  const rain = Math.max(0, Number(weather.precipitation_mm || 0), Number(weather.rain_mm || 0) + Number(weather.showers_mm || 0));
   const cloud = clamp(Number(weather.cloud_cover_pct || 0), 0, 100);
   const kind = weatherKind(Number(weather.weather_code || 0), rain);
   applySceneTime(kind, cloud);
@@ -171,7 +171,7 @@ function updateWeatherCard(weather, kind, cloud, rain, humidity, wind) {
 
 function applyWeather(weather) {
   currentWeather = weather || fallbackWeather;
-  const rain = Number(currentWeather.rain_mm || 0) + Number(currentWeather.showers_mm || 0);
+  const rain = Math.max(0, Number(currentWeather.precipitation_mm || 0), Number(currentWeather.rain_mm || 0) + Number(currentWeather.showers_mm || 0));
   const cloud = clamp(Number(currentWeather.cloud_cover_pct || 0), 0, 100);
   const humidity = clamp(Number(currentWeather.relative_humidity_pct || 60), 0, 100);
   const wind = Math.max(0, Number(currentWeather.wind_speed_kmh || 0));
